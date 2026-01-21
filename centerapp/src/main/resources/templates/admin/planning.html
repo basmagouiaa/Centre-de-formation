@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{fragments/layout}">
+
+<head>
+    <title>Planning Global</title>
+</head>
+
+<body>
+
+    <div layout:fragment="page-title">Grille de Planning du Centre</div>
+
+    <div layout:fragment="content">
+
+        <div th:if="${groups == null or groups.empty}" class="text-center py-5">
+            <div class="card p-5">
+                <i class="fas fa-users-slash fa-4x mb-3 text-muted opacity-25"></i>
+                <h5>Aucun Groupe Trouvé</h5>
+                <p class="text-muted">Vous devez créer des groupes avant de consulter le planning global.</p>
+                <a href="/admin/groups" class="btn btn-primary col-md-2 mx-auto mt-3">Aller aux Groupes</a>
+            </div>
+        </div>
+
+        <div th:each="group : ${groups}" class="group-section card border-0 mb-5">
+            <div class="group-banner">
+                <div>
+                    <h5 class="mb-1" th:text="${group.name}">Group Name</h5>
+                    <div class="d-flex gap-2">
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary small">
+                            <i class="fas fa-microchip me-1"></i>
+                            <span
+                                th:text="${group.specialty != null ? group.specialty.name : 'Aucune Spécialité'}">Spécialité</span>
+                        </span>
+                        <span class="badge bg-info bg-opacity-10 text-info small">
+                            <i class="fas fa-calendar me-1"></i>
+                            <span
+                                th:text="${group.academicYear != null ? group.academicYear.name : 'Aucune Année'}">Année</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/admin/groups/{id}/planning(id=${group.id})}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-calendar-alt me-1"></i> Planning du Groupe
+                    </a>
+                    <a href="/admin/groups" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-users me-1"></i> Groupes
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="schedule-grid">
+                    <!-- Header -->
+                    <div class="schedule-header">Heure</div>
+                    <div class="schedule-header">Lun</div>
+                    <div class="schedule-header">Mar</div>
+                    <div class="schedule-header">Mer</div>
+                    <div class="schedule-header">Jeu</div>
+                    <div class="schedule-header">Ven</div>
+
+                    <!-- Slots -->
+                    <th:block th:each="time : ${ {'08:00', '10:00', '14:00', '16:00'} }">
+                        <div class="time-slot" th:text="${time}">08:00</div>
+
+                        <th:block th:each="day : ${ {'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'} }">
+                            <div class="schedule-cell"
+                                th:classappend="${groupScheduleMap[group.id][day + '_' + time] != null ? 'has-session' : ''}">
+
+                                <div th:if="${groupScheduleMap[group.id][day + '_' + time] != null}"
+                                    class="session-mini-card">
+                                    <div class="session-title"
+                                        th:text="${groupScheduleMap[group.id][day + '_' + time].course.title}">Course
+                                    </div>
+                                    <div class="session-meta">
+                                        <span><i class="fas fa-door-open me-1"></i> <span
+                                                th:text="${groupScheduleMap[group.id][day + '_' + time].classroom.name}">Salle</span></span>
+                                        <span
+                                            th:if="${groupScheduleMap[group.id][day + '_' + time].course.trainer != null}">
+                                            <i class="fas fa-user-tie me-1"></i>
+                                            <span
+                                                th:text="${groupScheduleMap[group.id][day + '_' + time].course.trainer.user.firstName}">Formateur</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </th:block>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

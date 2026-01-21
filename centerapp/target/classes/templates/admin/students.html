@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{fragments/layout}">
+
+<head>
+    <title th:text="${editStudent == null ? 'Étudiants' : 'Modifier Étudiant'}">Étudiants</title>
+</head>
+
+<body>
+
+    <div layout:fragment="page-title">Gestion des Étudiants</div>
+
+    <div layout:fragment="content">
+        <div class="row g-4">
+            <!-- Enrollment Form -->
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <i class="fas fa-user-plus me-2"></i>
+                        <span
+                            th:text="${editStudent == null ? 'Inscrire un Étudiant' : 'Modifier l''Étudiant'}">Inscrire
+                            un Étudiant</span>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/admin/students}" method="post" id="studentForm">
+                            <input type="hidden" name="id" th:value="${editStudent?.id ?: ''}">
+                            <div class="mb-3">
+                                <label class="form-label">Prénom</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-user text-muted"></i>
+                                    </span>
+                                    <input type="text" class="form-control border-start-0" name="firstName"
+                                        th:value="${editStudent?.user?.firstName ?: ''}" placeholder="ex. Mohamed"
+                                        required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Nom</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-user text-muted"></i>
+                                    </span>
+                                    <input type="text" class="form-control border-start-0" name="lastName"
+                                        th:value="${editStudent?.user?.lastName ?: ''}" placeholder="ex. Ben Ali"
+                                        required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-envelope text-muted"></i>
+                                    </span>
+                                    <input type="email" class="form-control border-start-0" name="email"
+                                        th:value="${editStudent?.user?.email ?: ''}" placeholder="etudiant@exemple.com"
+                                        required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Mot de Passe</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-lock text-muted"></i>
+                                    </span>
+                                    <input type="password" class="form-control border-start-0" name="password"
+                                        placeholder="Entrez le mot de passe" th:required="${editStudent == null}">
+                                </div>
+                                <small class="text-muted" th:if="${editStudent != null}">Laissez vide pour conserver le
+                                    mot de passe actuel</small>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Groupe</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-users text-muted"></i>
+                                    </span>
+                                    <select class="form-select border-start-0" name="groupId" required>
+                                        <option value="" disabled th:selected="${editStudent == null}">Sélectionnez un
+                                            Groupe
+                                        </option>
+                                        <option th:each="g : ${groups}" th:if="${g != null}" th:value="${g.id}"
+                                            th:text="${g.name}"
+                                            th:selected="${editStudent != null && editStudent.group != null && editStudent.group.id == g.id}">
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-save me-2"></i>
+                                <span
+                                    th:text="${editStudent == null ? 'Inscrire l''Étudiant' : 'Mettre à jour l''Étudiant'}">Inscrire
+                                    l'Étudiant</span>
+                            </button>
+                            <a th:if="${editStudent != null}" th:href="@{/admin/students}"
+                                class="btn btn-secondary w-100 mt-2">Annuler</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student List -->
+            <div class="col-lg-8">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>
+                            <i class="fas fa-list me-2"></i> Étudiants Inscrits
+                        </span>
+                        <div class="d-flex gap-2 align-items-center">
+                            <span class="badge bg-primary rounded-pill"
+                                th:text="${students != null ? students.size() : 0} + ' Total'">0 Total</span>
+                            <button class="btn btn-sm btn-outline-primary" onclick="window.print()">
+                                <i class="fas fa-download me-1"></i> Exporter
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Matricule</th>
+                                        <th>Nom</th>
+                                        <th>Email</th>
+                                        <th>Groupe</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="s : ${students}" th:if="${s != null}">
+                                        <td>
+                                            <span class="badge bg-light text-dark border fw-semibold"
+                                                th:text="${s.matricule ?: 'N/A'}">STU-0000</span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="student-avatar">
+                                                    <i class="fas fa-user"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="fw-bold"
+                                                        th:text="${(s.user != null ? s.user.firstName : '') + ' ' + (s.user != null ? s.user.lastName : '')}">
+                                                        Student Name
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-muted small" th:text="${s.user != null ? s.user.email : 'N/A'}">
+                                            email@example.com</td>
+                                        <td>
+                                            <span class="badge bg-info bg-opacity-10 text-info"
+                                                th:text="${s.group != null ? s.group.name : 'No Group'}">Group</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <a th:if="${s.id != null}"
+                                                th:href="@{/admin/students/edit/{id}(id=${s.id})}"
+                                                class="btn btn-outline-warning btn-sm btn-icon me-1" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a th:if="${s.id != null}"
+                                                th:href="@{/admin/students/delete/{id}(id=${s.id})}"
+                                                class="btn btn-outline-danger btn-sm btn-icon"
+                                                onclick="return confirm('Are you sure you want to delete this student?')"
+                                                title="Delete">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${students == null or students.empty}">
+                                        <td colspan="5" class="text-center py-5">
+                                            <div class="empty-state">
+                                                <i class="fas fa-inbox fa-3x mb-3 d-block text-muted opacity-25"></i>
+                                                <h6 class="text-muted">Aucun étudiant inscrit pour le moment</h6>
+                                                <p class="text-muted small">Commencez par ajouter votre premier étudiant
+                                                    via le formulaire</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

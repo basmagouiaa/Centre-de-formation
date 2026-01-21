@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{fragments/layout}">
+
+<head>
+    <title>Cours</title>
+</head>
+
+<body>
+
+    <div layout:fragment="page-title">Gestion des Cours</div>
+
+    <div layout:fragment="content">
+        <div class="row g-4">
+            <!-- Course Form -->
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <i class="fas fa-book-medical me-2"></i>
+                        <span
+                            th:text="${newCourse.id == null ? 'Ajouter un Nouveau Cours' : 'Modifier le Cours'}">Ajouter
+                            un Nouveau Cours</span>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/admin/courses}" th:object="${newCourse}" method="post">
+                            <input type="hidden" th:field="*{id}">
+                            <div class="mb-3">
+                                <label class="form-label">Titre du Cours</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-heading text-muted"></i>
+                                    </span>
+                                    <input type="text" class="form-control border-start-0" th:field="*{title}"
+                                        placeholder="ex. Programmation Java Avancée" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Spécialités</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-tags text-muted"></i>
+                                    </span>
+                                    <select class="form-select border-start-0" name="specialties" multiple required
+                                        style="min-height: 100px;">
+                                        <option th:each="s : ${specialties}" th:value="${s.id}" th:text="${s.name}"
+                                            th:selected="${newCourse.specialties != null and newCourse.specialties.contains(s)}">
+                                        </option>
+                                    </select>
+                                </div>
+                                <small class="text-muted">Maintenez Ctrl (ou Cmd) pour sélectionner plusieurs
+                                    spécialités.</small>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Formateur</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-chalkboard-teacher text-muted"></i>
+                                    </span>
+                                    <select class="form-select border-start-0" name="trainerId">
+                                        <option value="">Sélectionnez un Formateur</option>
+                                        <option th:each="t : ${trainers}" th:value="${t.id}"
+                                            th:text="${t.user.firstName + ' ' + t.user.lastName}"
+                                            th:selected="${newCourse.trainer != null and newCourse.trainer.id == t.id}">
+                                        </option>
+                                    </select>
+                                </div>
+                                <small class="text-muted">Assignez un formateur principal à ce cours.</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 mt-3">
+                                <i class="fas fa-save me-2"></i>
+                                <span
+                                    th:text="${newCourse.id == null ? 'Ajouter le Cours' : 'Mettre à jour le Cours'}">Ajouter
+                                    le Cours</span>
+                            </button>
+                            <a th:if="${newCourse.id != null}" th:href="@{/admin/courses}"
+                                class="btn btn-secondary w-100 mt-2">Annuler</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Course List -->
+            <div class="col-lg-8">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>
+                            <i class="fas fa-list me-2"></i> Catalogue des Cours
+                        </span>
+                        <div class="d-flex gap-2 align-items-center">
+                            <span class="badge bg-primary rounded-pill"
+                                th:text="${courses != null ? courses.size() : 0} + ' Total'">0 Total</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Informations du Cours</th>
+                                        <th>Spécialités</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="c : ${courses}">
+                                        <td>
+                                            <span class="badge bg-light text-dark border fw-semibold"
+                                                th:text="${c.id}">1</span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="student-avatar"
+                                                    style="background: rgba(99, 102, 241, 0.1); color: var(--primary-color);">
+                                                    <i class="fas fa-book"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="fw-bold" th:text="${c.title}">Titre du Cours</div>
+                                                    <div class="text-muted small"
+                                                        th:text="${c.trainer != null ? 'Formateur : ' + c.trainer.user.firstName + ' ' + c.trainer.user.lastName : 'Aucun formateur assigné'}">
+                                                        Nom du Formateur
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex flex-wrap gap-1">
+                                                <span th:each="s : ${c.specialties}"
+                                                    class="badge bg-info bg-opacity-10 text-info small"
+                                                    th:text="${s.name}">Specialty</span>
+                                                <span th:if="${c.specialties == null or c.specialties.empty}"
+                                                    class="text-muted small">None</span>
+                                            </div>
+                                        </td>
+                                        <td class="text-end">
+                                            <a th:href="@{/admin/courses/edit/{id}(id=${c.id})}"
+                                                class="btn btn-outline-warning btn-sm btn-icon me-1" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a th:href="@{/admin/courses/delete/{id}(id=${c.id})}"
+                                                class="btn btn-outline-danger btn-sm btn-icon"
+                                                onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce cours ?')"
+                                                title="Delete">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${courses == null or courses.empty}">
+                                        <td colspan="4" class="text-center py-5">
+                                            <div class="empty-state">
+                                                <i class="fas fa-inbox fa-3x mb-3 d-block text-muted opacity-25"></i>
+                                                <h6 class="text-muted">Aucun cours disponible</h6>
+                                                <p class="text-muted small">Ajoutez votre premier cours en utilisant le
+                                                    formulaire à gauche</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

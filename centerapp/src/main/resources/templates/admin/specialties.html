@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{fragments/layout}">
+
+<head>
+    <title>Spécialités</title>
+</head>
+
+<body>
+
+    <div layout:fragment="page-title">Gestion des Spécialités</div>
+
+    <div layout:fragment="content">
+        <div class="row g-4">
+            <!-- Specialty Form -->
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <i class="fas fa-microchip me-2"></i>
+                        <span
+                            th:text="${newSpecialty.id == null ? 'Ajouter une Nouvelle Spécialité' : 'Modifier la Spécialité'}">Ajouter
+                            une Nouvelle
+                            Spécialité</span>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/admin/specialties}" th:object="${newSpecialty}" method="post">
+                            <input type="hidden" th:field="*{id}">
+                            <div class="mb-3">
+                                <label class="form-label">Nom de la Spécialité</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-tag text-muted"></i>
+                                    </span>
+                                    <input type="text" class="form-control border-start-0" th:field="*{name}"
+                                        placeholder="ex. Développement Full Stack" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Description</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-align-left text-muted"></i>
+                                    </span>
+                                    <input type="text" class="form-control border-start-0" th:field="*{description}"
+                                        placeholder="Brève description de la spécialité">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-save me-2"></i>
+                                <span
+                                    th:text="${newSpecialty.id == null ? 'Ajouter la Spécialité' : 'Mettre à jour la Spécialité'}">Ajouter
+                                    la Spécialité</span>
+                            </button>
+                            <a th:if="${newSpecialty.id != null}" th:href="@{/admin/specialties}"
+                                class="btn btn-secondary w-100 mt-2">Annuler</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Specialty List -->
+            <div class="col-lg-8">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>
+                            <i class="fas fa-list me-2"></i> Spécialités Disponibles
+                        </span>
+                        <div class="d-flex gap-2 align-items-center">
+                            <span class="badge bg-primary rounded-pill"
+                                th:text="${specialties != null ? specialties.size() : 0} + ' Total'">0 Total</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nom & Description</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="s : ${specialties}">
+                                        <td style="width: 80px;">
+                                            <span class="badge bg-light text-dark border fw-semibold"
+                                                th:text="${s.id}">1</span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="student-avatar"
+                                                    style="background: rgba(139, 92, 246, 0.1); color: var(--secondary-color);">
+                                                    <i class="fas fa-microchip"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="fw-bold" th:text="${s.name}">Specialty Name</div>
+                                                    <div class="text-muted small" th:text="${s.description}">Description
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-end">
+                                            <a th:href="@{/admin/specialties/edit/{id}(id=${s.id})}"
+                                                class="btn btn-outline-warning btn-sm btn-icon me-1" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a th:href="@{/admin/specialties/delete/{id}(id=${s.id})}"
+                                                class="btn btn-outline-danger btn-sm btn-icon"
+                                                onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette spécialité ?')"
+                                                title="Delete">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${specialties == null or specialties.empty}">
+                                        <td colspan="3" class="text-center py-5">
+                                            <div class="empty-state">
+                                                <i class="fas fa-inbox fa-3x mb-3 d-block text-muted opacity-25"></i>
+                                                <h6 class="text-muted">Aucune spécialité définie pour le moment</h6>
+                                                <p class="text-muted small">Commencez par créer une nouvelle spécialité
+                                                    via le formulaire</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

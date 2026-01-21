@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{fragments/layout}">
+
+<head>
+    <title>Groupes</title>
+</head>
+
+<body>
+
+    <div layout:fragment="page-title">Gestion des Groupes</div>
+
+    <div layout:fragment="content">
+        <div class="row">
+            <!-- Group Form -->
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h5 class="card-title mb-0">Créer un Groupe</h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/admin/groups}" th:object="${newGroup}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label">Nom</label>
+                                <input type="text" class="form-control" th:field="*{name}" placeholder="ex. GL-1"
+                                    required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Spécialité</label>
+                                <select class="form-select" th:field="*{specialty}">
+                                    <option value="" th:selected="*{specialty == null}">Sélectionnez une Spécialité
+                                    </option>
+                                    <option th:each="s : ${specialties}" th:value="${s.id}" th:text="${s.name}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Année Académique</label>
+                                <select class="form-select" th:field="*{academicYear}">
+                                    <option value="" th:selected="*{academicYear == null}">Sélectionnez une Année
+                                        Académique
+                                    </option>
+                                    <option th:each="y : ${years}" th:value="${y.id}" th:text="${y.name}">
+                                    </option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-plus-circle me-2"></i>
+                                <span>Créer le Groupe</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Group List -->
+            <div class="col-md-8">
+                <div class="card h-100">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">Groupes Existants</h5>
+                        <span class="badge bg-primary rounded-pill"
+                            th:text="${groups != null ? groups.size() : 0} + ' Total'">0 Total</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>Nom</th>
+                                        <th>Spécialité</th>
+                                        <th>Année</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="g : ${groups}">
+                                        <td class="fw-bold" th:text="${g.name}"></td>
+                                        <td>
+                                            <span class="badge bg-secondary bg-opacity-10 text-secondary"
+                                                th:text="${g.specialty != null ? g.specialty.name : 'None'}">Specialty</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border"
+                                                th:text="${g.academicYear != null ? g.academicYear.name : 'Aucune'}">Année</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <a th:href="@{/admin/groups/{id}/planning(id=${g.id})}"
+                                                class="btn btn-primary btn-sm me-2" title="Voir l'Emploi du temps">
+                                                <i class="fas fa-calendar-alt me-1"></i> Emploi du temps
+                                            </a>
+                                            <a th:href="@{/admin/groups/delete/{id}(id=${g.id})}"
+                                                class="btn btn-outline-danger btn-sm btn-icon"
+                                                onclick="return confirm('Êtes-vous sûr ?')" title="Delete">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${groups == null or groups.empty}">
+                                        <td colspan="4" class="text-center py-4 text-muted">
+                                            <i class="fas fa-inbox fa-2x mb-3 d-block"></i>
+                                            Aucun groupe trouvé.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

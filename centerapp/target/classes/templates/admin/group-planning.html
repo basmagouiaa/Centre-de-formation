@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{fragments/layout}">
+
+<head>
+    <title th:text="'Planning du Groupe - ' + ${group.name}">Planning du Groupe</title>
+</head>
+
+<body>
+
+    <div layout:fragment="page-title">
+        <span th:text="${group != null ? 'Planning du Groupe - ' + group.name : 'Planning du Groupe'}">Planning du
+            Groupe</span>
+    </div>
+
+    <div layout:fragment="breadcrumb">
+        Planning
+    </div>
+
+    <div layout:fragment="content">
+        <!-- Error Alert -->
+        <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${param.error}">Message d'erreur</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- Group Header Card -->
+        <div class="card mb-4 border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-7">
+                        <h3 class="fw-bold mb-1" th:text="${group.name}">GL-1</h3>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                                <i class="fas fa-microchip me-1"></i> <span
+                                    th:text="${group.specialty.name}">Spec</span>
+                            </span>
+                            <span class="badge bg-info bg-opacity-10 text-info px-3 py-2">
+                                <i class="fas fa-calendar me-1"></i> <span
+                                    th:text="${group.academicYear.name}">Year</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-5 text-md-end mt-3 mt-md-0">
+                        <button type="button" class="btn btn-primary px-4 py-2" id="addSessionBtn">
+                            <i class="fas fa-plus me-2"></i> Ajouter une Séance
+                        </button>
+                        <a href="/admin/groups" class="btn btn-outline-secondary px-4 py-2">
+                            <i class="fas fa-arrow-left me-2"></i> Retour
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Schedule Section -->
+        <div class="planning-container">
+            <div class="d-flex align-items-center mb-4">
+                <div class="icon-box bg-primary bg-opacity-10 text-primary rounded-3 p-2 me-3">
+                    <i class="fas fa-calendar-alt fa-lg"></i>
+                </div>
+                <h5 class="fw-bold m-0">Emploi du temps Hebdomadaire</h5>
+            </div>
+
+            <div class="schedule-grid">
+                <!-- Header -->
+                <div class="schedule-header">Heure</div>
+                <div class="schedule-header">Lundi</div>
+                <div class="schedule-header">Mardi</div>
+                <div class="schedule-header">Mercredi</div>
+                <div class="schedule-header">Jeudi</div>
+                <div class="schedule-header">Vendredi</div>
+
+                <!-- Slots -->
+                <th:block th:each="time : ${ {'08:00', '10:00', '14:00', '16:00'} }">
+                    <div class="time-slot" th:text="${time}">08:00</div>
+                    <th:block th:each="day : ${ {'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'} }">
+                        <div class="schedule-cell" th:with="key=${day + '_' + time}">
+                            <!-- Debug: <span th:text="${key}" style="font-size: 8px; color: #ccc;"></span> -->
+                            <!-- Session Card if exists -->
+                            <div th:if="${scheduleMap != null and scheduleMap.get(key) != null}" class="session-card">
+                                <span class="session-title" th:text="${scheduleMap.get(key).course.title}">Cours</span>
+                                <div class="session-meta">
+                                    <i class="fas fa-door-open"></i>
+                                    <span th:text="${scheduleMap.get(key).classroom.name}">Salle</span>
+                                </div>
+                                <div class="session-meta" th:if="${scheduleMap.get(key).course.trainer != null}">
+                                    <i class="fas fa-user-tie"></i>
+                                    <span
+                                        th:text="${scheduleMap.get(key).course.trainer.user.firstName}">Formateur</span>
+                                </div>
+                            </div>
+                        </div>
+                    </th:block>
+                </th:block>
+            </div>
+        </div>
+
+        <!-- Add Session Modal -->
+        <div class="modal fade" id="addSessionModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header bg-primary text-white p-4">
+                        <h5 class="modal-title fw-bold">Ajouter une Nouvelle Séance</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form th:action="@{/admin/groups/{id}/planning(id=${group.id})}" method="post">
+                        <div class="modal-body p-4">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Cours</label>
+                                <select name="courseId" class="form-select" required>
+                                    <option value="" disabled selected>Sélectionnez un cours</option>
+                                    <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}"></option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Salle de classe</label>
+                                <select name="classroomId" class="form-select" required>
+                                    <option value="" disabled selected>Sélectionnez une salle</option>
+                                    <option th:each="r : ${classrooms}" th:value="${r.id}"
+                                        th:text="${r.name} + ' (Cap: ' + ${r.capacity} + ')'"></option>
+                                </select>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label fw-semibold">Jour de la Semaine</label>
+                                    <select name="dayOfWeek" class="form-select" required>
+                                        <option value="MONDAY">Lundi</option>
+                                        <option value="TUESDAY">Mardi</option>
+                                        <option value="WEDNESDAY">Mercredi</option>
+                                        <option value="THURSDAY">Jeudi</option>
+                                        <option value="FRIDAY">Vendredi</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">Heure de début</label>
+                                    <select name="startTime" class="form-select" required>
+                                        <option value="08:00">08:00</option>
+                                        <option value="10:00">10:00</option>
+                                        <option value="14:00">14:00</option>
+                                        <option value="16:00">16:00</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">Heure de fin</label>
+                                    <select name="endTime" class="form-select" required>
+                                        <option value="10:00">10:00</option>
+                                        <option value="12:00">12:00</option>
+                                        <option value="16:00">16:00</option>
+                                        <option value="18:00">18:00</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer p-4 border-0">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-primary px-4">Enregistrer la Séance</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <th:block layout:fragment="extra-scripts">
+        <script>
+            (function () {
+                console.log("Planning Script Loaded");
+                const btn = document.getElementById('addSessionBtn');
+                const modalEl = document.getElementById('addSessionModal');
+
+                if (btn && modalEl) {
+                    btn.addEventListener('click', function () {
+                        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                        modal.show();
+                    });
+                }
+            })();
+        </script>
+    </th:block>
+</body>
+
+</html>

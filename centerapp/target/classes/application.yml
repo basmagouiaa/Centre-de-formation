@@ -1,0 +1,59 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: trainingcenter
+  profiles:
+    active: dev
+  datasource:
+  
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:file:./data/trainingcenter;DB_CLOSE_DELAY=-1;MODE=MySQL}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME:org.h2.Driver}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: ${HIBERNATE_DIALECT:org.hibernate.dialect.H2Dialect}
+    defer-datasource-initialization: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+application:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      expiration: 86400000 # 24 hours
+      cookie-name: AUTH_TOKEN
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+application:
+  security:
+    cookie:
+      secure: false
+      same-site: Lax
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+application:
+  security:
+    cookie:
+      secure: true
+      same-site: Strict
